@@ -721,22 +721,94 @@
       font-weight: 800;
       box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
     }
-    .topic-select {
+    /* 주제 대분류 칩 바 — 스크랩 탭 주제 스트립과 같은 모양.
+       8개 대분류를 한 줄에 두고, 폭이 모자라면 옆으로 밀어서 본다. */
+    .cat-filter {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      width: 100%;
+    }
+    .cat-filter-label {
+      flex-shrink: 0;
+      width: 24px;
+      font-size: calc(10px * var(--fs-tight));
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .cat-strip {
       flex: 1;
       min-width: 0;
-      width: auto;
-      height: 40px;
-      padding: 0 10px;
-      border-radius: 13px;
-      border: 1.5px solid color-mix(in srgb, var(--mint) 45%, transparent);
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 1px 0 2px;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-strip.is-scroll {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    }
+    .cat-strip.is-scroll.is-left {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 20px), transparent);
+      mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 20px), transparent);
+    }
+    .cat-strip.is-scroll.is-end {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px);
+      mask-image: linear-gradient(to right, transparent 0, #000 18px);
+    }
+    .cat-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1.5px solid var(--border);
       background: var(--surface);
-      color: var(--mint);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 10px;
       font-family: inherit;
-      font-size: calc(12px * var(--fs));
+      font-size: calc(11.5px * var(--fs-tight));
       font-weight: 700;
-      line-height: 1;
-      outline: none;
+      white-space: nowrap;
       cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cat-chip:active { transform: translateY(1px); }
+    .cat-chip .ce { font-size: calc(11px * var(--fs-tight)); line-height: 1; }
+    .cat-chip .n {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: calc(9.5px * var(--fs-tight));
+      font-weight: 700;
+      opacity: 0.75;
+    }
+    .cat-chip.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .cat-chip.active .n { opacity: 0.85; }
+    /* 폴백(일상·기타)만 점선 — 표준 8개가 아니라는 표시 */
+    .cat-chip.cat-etc { border-style: dashed; }
+    html[data-theme^="light-"] .cat-chip.active { color: #FFFFFF; }
+    /* 넓은 화면(태블릿·PC)에서는 한 줄에 다 보이도록 접어 준다 */
+    @media (min-width: 720px) {
+      .cat-strip {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
     }
     .date-range-row {
       display: flex;
@@ -4075,9 +4147,10 @@
             <button type="button" class="seg-btn" data-type="리포스트">리포</button>
             <button type="button" class="seg-btn" data-type="bm">★</button>
           </div>
-          <select class="topic-select" id="topicSelect">
-            <option value="all">주제: 전체</option>
-          </select>
+        </div>
+        <div class="cat-filter">
+          <span class="cat-filter-label" title="주제 대분류로 바로 보기">주제</span>
+          <div class="cat-strip" id="catStrip" role="group" aria-label="주제 대분류 필터"></div>
         </div>
         <div class="toggle-row">
           <button type="button" class="pill-toggle" id="archToggle" aria-pressed="false">📥 보관 <span class="mono" id="archCount">0</span></button>
@@ -5357,7 +5430,7 @@
       const isArch = ctx.arch.has(it.id);
       const myMemo = getMemo(it.id);
       const typeCls = it.type === '리포스트' ? 'b-repost' : 'b-save';
-      const topicHtml = (it.topics || []).map(t => `<span class="badge b-topic">${esc(t)}</span>`).join('');
+      const topicHtml = (it.topics || []).map(t => `<span class="badge b-topic">${esc(catBadge(t))}</span>`).join('');
       const origMemo = it.memo ? `<div class="post-memo">💡 ${esc(it.memo)}</div>` : '';
       const myMemoHtml = myMemo ? `<div class="post-mymemo"><b>🖊 내 메모</b> · ${esc(myMemo)}</div>` : '';
       const shortDate = dayKey(it.posted);
@@ -5807,30 +5880,95 @@
       if (updEl) updEl.textContent = updatedAt ? `스레드 공식 인사이트 · ${updatedAt} 기준` : '';
     }
 
+    /* ---------------- 주제 대분류 ----------------
+       수집함·내 글의 topics 는 이 8개 이름만 쓴다(자동 수집 지침도 같은 이름).
+       어디에도 안 맞는 글만 '일상·기타' 폴백. */
+    const TOPIC_CATS = [
+      { key: 'AI·테크', emoji: '🤖' },
+      { key: '베트남·호치민', emoji: '🇻🇳' },
+      { key: '재테크·부동산', emoji: '💰' },
+      { key: '보안·생활', emoji: '🔒' },
+      { key: '쇼핑·리뷰', emoji: '🛍️' },
+      { key: '콘텐츠·성장', emoji: '✍️' },
+      { key: '여행·사진', emoji: '✈️' },
+      { key: '시사·정치', emoji: '📰' }
+    ];
+    const TOPIC_ETC = '일상·기타';
+    const TOPIC_EMOJI = TOPIC_CATS.reduce((m, c) => { m[c.key] = c.emoji; return m; }, { [TOPIC_ETC]: '🗂' });
+
+    /* 한 글의 대분류 목록. 옛 태그가 남아 있거나 새 글이 이름 없이 들어와도
+       칩에서 빠지지 않도록, 표준 이름이 없으면 폴백으로 본다. */
+    function itemCats(it) {
+      const tags = (it && Array.isArray(it.topics)) ? it.topics : [];
+      const out = [];
+      tags.forEach(t => {
+        const k = String(t || '').trim();
+        if (k && k !== TOPIC_ETC && TOPIC_EMOJI[k] && !out.includes(k)) out.push(k);
+      });
+      if (!out.length) out.push(TOPIC_ETC);
+      return out;
+    }
+
+    /* 카드·상세 시트의 주제 배지 — 대분류는 이모지를 붙여 칩과 같은 얼굴로 */
+    function catBadge(t) {
+      const k = String(t || '').trim();
+      return TOPIC_EMOJI[k] ? TOPIC_EMOJI[k] + ' ' + k : k;
+    }
+
+    /* 칩 바 — 8개 대분류는 건수가 0이어도 늘 보이고, 폴백(일상·기타)은 글이 있을 때만 */
+    function renderCatChips(counts, total) {
+      const box = document.getElementById('catStrip');
+      if (!box) return;
+      const sel = state.topicFilter || 'all';
+      let html = `<button type="button" class="cat-chip${sel === 'all' ? ' active' : ''}" data-cat="all" aria-pressed="${sel === 'all'}">전체 <span class="n">${total}</span></button>`;
+      TOPIC_CATS.forEach(c => {
+        const n = counts[c.key] || 0;
+        const on = sel === c.key;
+        html += `<button type="button" class="cat-chip${on ? ' active' : ''}" data-cat="${esc(c.key)}" aria-pressed="${on}" title="${esc(c.key)} · ${n}건"><span class="ce">${c.emoji}</span>${esc(c.key)} <span class="n">${n}</span></button>`;
+      });
+      const etc = counts[TOPIC_ETC] || 0;
+      if (etc || sel === TOPIC_ETC) {
+        const on = sel === TOPIC_ETC;
+        html += `<button type="button" class="cat-chip cat-etc${on ? ' active' : ''}" data-cat="${esc(TOPIC_ETC)}" aria-pressed="${on}" title="${esc(TOPIC_ETC)} · ${etc}건"><span class="ce">🗂</span>${esc(TOPIC_ETC)} <span class="n">${etc}</span></button>`;
+      }
+      box.innerHTML = html;
+      syncCatStrip(true);
+    }
+
+    /* 넘치는 만큼만 옆으로 밀리게 하고, 끝단은 페이드로 알린다. 고른 칩은 보이게 중앙으로. */
+    function syncCatStrip(center) {
+      const box = document.getElementById('catStrip');
+      if (!box) return;
+      const over = box.scrollWidth > box.clientWidth + 2;
+      box.classList.toggle('is-scroll', over);
+      if (!over) {
+        box.scrollLeft = 0;
+      } else if (center) {
+        const sel = box.querySelector('.cat-chip.active');
+        if (sel) {
+          const b = sel.getBoundingClientRect();
+          const r = box.getBoundingClientRect();
+          const pad = 10;
+          if (b.left < r.left + pad) box.scrollLeft -= (r.left + pad - b.left);
+          else if (b.right > r.right - pad) box.scrollLeft += (b.right - (r.right - pad));
+        }
+      }
+      const max = box.scrollWidth - box.clientWidth;
+      box.classList.toggle('is-left', box.scrollLeft > 2);
+      box.classList.toggle('is-end', max > 2 && box.scrollLeft >= max - 2);
+    }
+
     /* ---------------- 2. 수집함 ---------------- */
     function renderArchive() {
       const items = pool();
       const bms = getBms();
       const arch = getArch();
 
-      const topics = new Set();
-      items.forEach(it => (it.topics || []).forEach(t => topics.add(t)));
-      const tList = ['all', ...Array.from(topics)];
-      const topicSel = document.getElementById('topicSelect');
-      topicSel.innerHTML = tList.map(t => {
-        const label = t === 'all' ? '주제: 전체' : t;
-        return `<option value="${esc(t)}">${esc(label)}</option>`;
-      }).join('');
-      topicSel.value = tList.includes(state.topicFilter) ? state.topicFilter : 'all';
-
       let list = items.filter(it => it.type !== '내 글');
       if (state.typeFilter === 'bm') {
         list = list.filter(it => bms.has(it.id));
       } else if (state.typeFilter !== 'all') {
         list = list.filter(it => it.type === state.typeFilter);
-      }
-      if (state.topicFilter !== 'all') {
-        list = list.filter(it => (it.topics || []).includes(state.topicFilter));
       }
       if (state.archivedOnly) {
         list = list.filter(it => arch.has(it.id));
@@ -5849,6 +5987,17 @@
           String(it.memo || '').toLowerCase().includes(q) ||
           getMemo(it.id).toLowerCase().includes(q)
         );
+      }
+
+      /* 주제 칩: 위 조건을 다 걸고 남은 목록에서 대분류별 건수를 세고, 고른 칩만 남긴다.
+         (한 글이 두 대분류에 속할 수 있어 칩 건수 합은 전체 건수보다 클 수 있다) */
+      const catCounts = {};
+      list.forEach(it => itemCats(it).forEach(c => { catCounts[c] = (catCounts[c] || 0) + 1; }));
+      const catTotal = list.length;
+      if (state.topicFilter !== 'all' && !catCounts[state.topicFilter]) state.topicFilter = 'all';
+      renderCatChips(catCounts, catTotal);
+      if (state.topicFilter !== 'all') {
+        list = list.filter(it => itemCats(it).includes(state.topicFilter));
       }
 
       if (state.sortBy === 'likes') {
@@ -6895,7 +7044,7 @@
         ${dayKey(it.posted) ? `<span class="mono">· ${esc(dayKey(it.posted))}</span>` : ''}
       `;
       document.getElementById('sheetTopics').innerHTML = (it.topics || [])
-        .map(t => `<span class="badge b-topic">${esc(t)}</span>`).join('');
+        .map(t => `<span class="badge b-topic">${esc(catBadge(t))}</span>`).join('');
       document.getElementById('sheetStats').innerHTML = `
         <span>❤️ ${Number(it.likes || 0).toLocaleString()}</span>
         <span>🔁 ${Number(it.reposts || 0).toLocaleString()}</span>
@@ -7107,11 +7256,17 @@
       renderArchive();
     });
 
-    document.getElementById('topicSelect').addEventListener('change', (e) => {
-      state.topicFilter = e.target.value;
+    document.getElementById('catStrip').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-cat]');
+      if (!c) return;
+      const v = c.dataset.cat || 'all';
+      /* 고른 칩을 한 번 더 누르면 전체로 — 스크랩 주제 스트립과 같은 동작 */
+      state.topicFilter = (v !== 'all' && state.topicFilter === v) ? 'all' : v;
       state.showLimit = 30;
       renderArchive();
     });
+    document.getElementById('catStrip').addEventListener('scroll', () => syncCatStrip(false), { passive: true });
+    window.addEventListener('resize', () => syncCatStrip(false));
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
       state.search = e.target.value;
@@ -8488,20 +8643,20 @@
 
     function buildSampleSnapshot() {
       const items = [
-        { id: 'sample-1', type: '저장', title: '[샘플] 매일 아침 10분, 기록으로 하루를 시작하는 법', author: 'sample_daily', posted: sampleDate(1), likes: 412, reposts: 38, topics: ['습관', '글쓰기'], memo: '샘플 수집 메모 · 도입부 구조 참고', link: '' },
-        { id: 'sample-2', type: '저장', title: '[샘플] 사이드 프로젝트를 3주 만에 배포까지 가는 순서', author: 'sample_builder', posted: sampleDate(2), likes: 268, reposts: 44, topics: ['사이드프로젝트', 'AI'], memo: '', link: '' },
-        { id: 'sample-3', type: '리포스트', title: '[샘플] 스레드에서 반응 좋았던 오픈 라인 12가지', author: 'sample_copy', posted: sampleDate(2), likes: 731, reposts: 96, topics: ['스레드', '글쓰기'], memo: '', link: '' },
-        { id: 'sample-4', type: '저장', title: '[샘플] 주말에 걷기 좋은 동네 코스', author: 'sample_trip', posted: sampleDate(4), likes: 188, reposts: 21, topics: ['여행', '산책'], memo: '샘플 · 다음 주말 후보', link: '' },
-        { id: 'sample-5', type: '리포스트', title: '[샘플] 작은 가게가 단골을 만드는 안내 문구', author: 'sample_shop', posted: sampleDate(5), likes: 342, reposts: 57, topics: ['브랜딩'], memo: '', link: '' },
-        { id: 'sample-6', type: '저장', title: '[샘플] 인스타그램 대신 스레드를 쓰는 이유', author: 'sample_sns', posted: sampleDate(6), likes: 520, reposts: 63, topics: ['스레드', 'SNS'], memo: '', link: '' },
-        { id: 'sample-7', type: '저장', title: '[샘플] 집중이 안 될 때 쓰는 3단계 루틴', author: 'sample_focus', posted: sampleDate(8), likes: 236, reposts: 19, topics: ['습관'], memo: '', link: '' },
-        { id: 'sample-8', type: '리포스트', title: '[샘플] 사진 한 장으로 시작하는 여행 기록', author: 'sample_photo', posted: sampleDate(9), likes: 154, reposts: 12, topics: ['여행', '사진'], memo: '', link: '' },
-        { id: 'sample-9', type: '리포스트', title: '[샘플] AI 도구를 업무에 붙이는 작은 예시들', author: 'sample_ai', posted: sampleDate(11), likes: 407, reposts: 88, topics: ['AI'], memo: '', link: '' },
-        { id: 'sample-10', type: '저장', title: '[샘플] 글을 끝까지 쓰게 만드는 마무리 문장', author: 'sample_write', posted: sampleDate(13), likes: 289, reposts: 33, topics: ['글쓰기'], memo: '', link: '' },
-        { id: 'sample-11', type: '내 글', title: '[샘플] 오늘 만든 걸 하나씩 늘려가는 중', author: 'my_handle', posted: sampleDate(1), likes: 96, reposts: 11, topics: ['일상'], memo: '', link: 'https://www.threads.com/@my_handle/post/sample-11' },
-        { id: 'sample-12', type: '내 글', title: '[샘플] 작게 시작해도 괜찮다는 말', author: 'my_handle', posted: sampleDate(4), likes: 132, reposts: 18, topics: ['일상', '동기부여'], memo: '', link: 'https://www.threads.com/@my_handle/post/sample-12' },
-        { id: 'sample-13', type: '내 글', title: '[샘플] 주말에 다녀온 곳 기록', author: 'my_handle', posted: sampleDate(7), likes: 74, reposts: 5, topics: ['여행'], memo: '', link: 'https://www.threads.com/@my_handle/post/sample-13' },
-        { id: 'sample-14', type: '내 글', title: '[샘플] 일과 휴식의 경계를 정하는 방법', author: 'my_handle', posted: sampleDate(10), likes: 88, reposts: 7, topics: ['일상'], memo: '', link: 'https://www.threads.com/@my_handle/post/sample-14' }
+        { id: 'sample-1', type: '저장', title: '[샘플] 매일 아침 10분, 기록으로 하루를 시작하는 법', author: 'sample_daily', posted: sampleDate(1), likes: 412, reposts: 38, topics: ['콘텐츠·성장'], memo: '샘플 수집 메모 · 도입부 구조 참고', link: '' },
+        { id: 'sample-2', type: '저장', title: '[샘플] 사이드 프로젝트를 3주 만에 배포까지 가는 순서', author: 'sample_builder', posted: sampleDate(2), likes: 268, reposts: 44, topics: ['AI·테크'], memo: '', link: '' },
+        { id: 'sample-3', type: '리포스트', title: '[샘플] 스레드에서 반응 좋았던 오픈 라인 12가지', author: 'sample_copy', posted: sampleDate(2), likes: 731, reposts: 96, topics: ['콘텐츠·성장'], memo: '', link: '' },
+        { id: 'sample-4', type: '저장', title: '[샘플] 주말에 걷기 좋은 동네 코스', author: 'sample_trip', posted: sampleDate(4), likes: 188, reposts: 21, topics: ['여행·사진'], memo: '샘플 · 다음 주말 후보', link: '' },
+        { id: 'sample-5', type: '리포스트', title: '[샘플] 작은 가게가 단골을 만드는 안내 문구', author: 'sample_shop', posted: sampleDate(5), likes: 342, reposts: 57, topics: ['콘텐츠·성장'], memo: '', link: '' },
+        { id: 'sample-6', type: '저장', title: '[샘플] 인스타그램 대신 스레드를 쓰는 이유', author: 'sample_sns', posted: sampleDate(6), likes: 520, reposts: 63, topics: ['콘텐츠·성장'], memo: '', link: '' },
+        { id: 'sample-7', type: '저장', title: '[샘플] 집중이 안 될 때 쓰는 3단계 루틴', author: 'sample_focus', posted: sampleDate(8), likes: 236, reposts: 19, topics: ['보안·생활'], memo: '', link: '' },
+        { id: 'sample-8', type: '리포스트', title: '[샘플] 사진 한 장으로 시작하는 여행 기록', author: 'sample_photo', posted: sampleDate(9), likes: 154, reposts: 12, topics: ['여행·사진'], memo: '', link: '' },
+        { id: 'sample-9', type: '리포스트', title: '[샘플] AI 도구를 업무에 붙이는 작은 예시들', author: 'sample_ai', posted: sampleDate(11), likes: 407, reposts: 88, topics: ['AI·테크'], memo: '', link: '' },
+        { id: 'sample-10', type: '저장', title: '[샘플] 글을 끝까지 쓰게 만드는 마무리 문장', author: 'sample_write', posted: sampleDate(13), likes: 289, reposts: 33, topics: ['콘텐츠·성장'], memo: '', link: '' },
+        { id: 'sample-11', type: '내 글', title: '[샘플] 오늘 만든 걸 하나씩 늘려가는 중', author: 'my_handle', posted: sampleDate(1), likes: 96, reposts: 11, topics: ['일상·기타'], memo: '', link: 'https://www.threads.com/@my_handle/post/sample-11' },
+        { id: 'sample-12', type: '내 글', title: '[샘플] 작게 시작해도 괜찮다는 말', author: 'my_handle', posted: sampleDate(4), likes: 132, reposts: 18, topics: ['일상·기타'], memo: '', link: 'https://www.threads.com/@my_handle/post/sample-12' },
+        { id: 'sample-13', type: '내 글', title: '[샘플] 주말에 다녀온 곳 기록', author: 'my_handle', posted: sampleDate(7), likes: 74, reposts: 5, topics: ['여행·사진'], memo: '', link: 'https://www.threads.com/@my_handle/post/sample-13' },
+        { id: 'sample-14', type: '내 글', title: '[샘플] 일과 휴식의 경계를 정하는 방법', author: 'my_handle', posted: sampleDate(10), likes: 88, reposts: 7, topics: ['일상·기타'], memo: '', link: 'https://www.threads.com/@my_handle/post/sample-14' }
       ];
 
       const ins = {
