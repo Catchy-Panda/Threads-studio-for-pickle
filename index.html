@@ -721,94 +721,23 @@
       font-weight: 800;
       box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
     }
-    /* 주제 대분류 칩 바 — 스크랩 탭 주제 스트립과 같은 모양.
-       8개 대분류를 한 줄에 두고, 폭이 모자라면 옆으로 밀어서 본다. */
-    .cat-filter {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      width: 100%;
-    }
-    .cat-filter-label {
-      flex-shrink: 0;
-      width: 24px;
-      font-size: calc(10px * var(--fs-tight));
-      font-weight: 800;
-      color: var(--text-muted);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
-    .cat-strip {
+    .topic-select {
       flex: 1;
       min-width: 0;
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      -webkit-overflow-scrolling: touch;
-      padding: 1px 0 2px;
-    }
-    .cat-strip::-webkit-scrollbar { display: none; }
-    .cat-strip.is-scroll {
-      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
-      mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
-    }
-    .cat-strip.is-scroll.is-left {
-      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 20px), transparent);
-      mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 20px), transparent);
-    }
-    .cat-strip.is-scroll.is-end {
-      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px);
-      mask-image: linear-gradient(to right, transparent 0, #000 18px);
-    }
-    .cat-chip {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      border: 1.5px solid var(--border);
+      width: auto;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 13px;
+      border: 1.5px solid color-mix(in srgb, var(--mint) 45%, transparent);
       background: var(--surface);
-      color: var(--text-muted);
-      border-radius: 999px;
-      padding: 5px 10px;
+      color: var(--mint);
       font-family: inherit;
-      font-size: calc(11.5px * var(--fs-tight));
+      font-size: calc(12px * var(--fs));
       font-weight: 700;
-      white-space: nowrap;
+      line-height: 1;
+      outline: none;
       cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .cat-chip:active { transform: translateY(1px); }
-    .cat-chip .ce { font-size: calc(11px * var(--fs-tight)); line-height: 1; }
-    .cat-chip .n {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: calc(9.5px * var(--fs-tight));
-      font-weight: 700;
-      opacity: 0.75;
-    }
-    .cat-chip.active {
-      background: var(--accent);
-      color: var(--accent-fg);
-      border-color: var(--accent);
-      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
-    }
-    .cat-chip.active .n { opacity: 0.85; }
-    /* 폴백(일상·기타)만 점선 — 표준 8개가 아니라는 표시 */
-    .cat-chip.cat-etc { border-style: dashed; }
-    html[data-theme^="light-"] .cat-chip.active { color: #FFFFFF; }
-    /* 넓은 화면(태블릿·PC)에서는 한 줄에 다 보이도록 접어 준다 */
-    @media (min-width: 720px) {
-      .cat-strip {
-        flex-wrap: wrap;
-        overflow-x: visible;
-        -webkit-mask-image: none;
-        mask-image: none;
-      }
+      text-overflow: ellipsis;
     }
     .date-range-row {
       display: flex;
@@ -4147,10 +4076,9 @@
             <button type="button" class="seg-btn" data-type="리포스트">리포</button>
             <button type="button" class="seg-btn" data-type="bm">★</button>
           </div>
-        </div>
-        <div class="cat-filter">
-          <span class="cat-filter-label" title="주제 대분류로 바로 보기">주제</span>
-          <div class="cat-strip" id="catStrip" role="group" aria-label="주제 대분류 필터"></div>
+          <select class="topic-select" id="topicSelect" aria-label="주제 대분류 필터">
+            <option value="all">주제: 전체</option>
+          </select>
         </div>
         <div class="toggle-row">
           <button type="button" class="pill-toggle" id="archToggle" aria-pressed="false">📥 보관 <span class="mono" id="archCount">0</span></button>
@@ -5897,7 +5825,7 @@
     const TOPIC_EMOJI = TOPIC_CATS.reduce((m, c) => { m[c.key] = c.emoji; return m; }, { [TOPIC_ETC]: '🗂' });
 
     /* 한 글의 대분류 목록. 옛 태그가 남아 있거나 새 글이 이름 없이 들어와도
-       칩에서 빠지지 않도록, 표준 이름이 없으면 폴백으로 본다. */
+       드롭다운에서 빠지지 않도록, 표준 이름이 없으면 폴백으로 본다. */
     function itemCats(it) {
       const tags = (it && Array.isArray(it.topics)) ? it.topics : [];
       const out = [];
@@ -5909,53 +5837,28 @@
       return out;
     }
 
-    /* 카드·상세 시트의 주제 배지 — 대분류는 이모지를 붙여 칩과 같은 얼굴로 */
+    /* 카드·상세 시트의 주제 배지 — 대분류는 이모지를 붙여 드롭다운과 같은 얼굴로 */
     function catBadge(t) {
       const k = String(t || '').trim();
       return TOPIC_EMOJI[k] ? TOPIC_EMOJI[k] + ' ' + k : k;
     }
 
-    /* 칩 바 — 8개 대분류는 건수가 0이어도 늘 보이고, 폴백(일상·기타)은 글이 있을 때만 */
-    function renderCatChips(counts, total) {
-      const box = document.getElementById('catStrip');
-      if (!box) return;
+    /* 주제 드롭다운 — 8개 대분류는 건수가 0이어도 늘 보이고, 폴백(일상·기타)은 글이 있을 때만 */
+    function renderTopicOptions(counts, total) {
+      const select = document.getElementById('topicSelect');
+      if (!select) return;
       const sel = state.topicFilter || 'all';
-      let html = `<button type="button" class="cat-chip${sel === 'all' ? ' active' : ''}" data-cat="all" aria-pressed="${sel === 'all'}">전체 <span class="n">${total}</span></button>`;
+      let html = `<option value="all">주제: 전체 (${total})</option>`;
       TOPIC_CATS.forEach(c => {
         const n = counts[c.key] || 0;
-        const on = sel === c.key;
-        html += `<button type="button" class="cat-chip${on ? ' active' : ''}" data-cat="${esc(c.key)}" aria-pressed="${on}" title="${esc(c.key)} · ${n}건"><span class="ce">${c.emoji}</span>${esc(c.key)} <span class="n">${n}</span></button>`;
+        html += `<option value="${esc(c.key)}">${c.emoji} ${esc(c.key)} (${n})</option>`;
       });
       const etc = counts[TOPIC_ETC] || 0;
       if (etc || sel === TOPIC_ETC) {
-        const on = sel === TOPIC_ETC;
-        html += `<button type="button" class="cat-chip cat-etc${on ? ' active' : ''}" data-cat="${esc(TOPIC_ETC)}" aria-pressed="${on}" title="${esc(TOPIC_ETC)} · ${etc}건"><span class="ce">🗂</span>${esc(TOPIC_ETC)} <span class="n">${etc}</span></button>`;
+        html += `<option value="${esc(TOPIC_ETC)}">🗂 ${esc(TOPIC_ETC)} (${etc})</option>`;
       }
-      box.innerHTML = html;
-      syncCatStrip(true);
-    }
-
-    /* 넘치는 만큼만 옆으로 밀리게 하고, 끝단은 페이드로 알린다. 고른 칩은 보이게 중앙으로. */
-    function syncCatStrip(center) {
-      const box = document.getElementById('catStrip');
-      if (!box) return;
-      const over = box.scrollWidth > box.clientWidth + 2;
-      box.classList.toggle('is-scroll', over);
-      if (!over) {
-        box.scrollLeft = 0;
-      } else if (center) {
-        const sel = box.querySelector('.cat-chip.active');
-        if (sel) {
-          const b = sel.getBoundingClientRect();
-          const r = box.getBoundingClientRect();
-          const pad = 10;
-          if (b.left < r.left + pad) box.scrollLeft -= (r.left + pad - b.left);
-          else if (b.right > r.right - pad) box.scrollLeft += (b.right - (r.right - pad));
-        }
-      }
-      const max = box.scrollWidth - box.clientWidth;
-      box.classList.toggle('is-left', box.scrollLeft > 2);
-      box.classList.toggle('is-end', max > 2 && box.scrollLeft >= max - 2);
+      select.innerHTML = html;
+      select.value = sel;
     }
 
     /* ---------------- 2. 수집함 ---------------- */
@@ -5989,13 +5892,13 @@
         );
       }
 
-      /* 주제 칩: 위 조건을 다 걸고 남은 목록에서 대분류별 건수를 세고, 고른 칩만 남긴다.
-         (한 글이 두 대분류에 속할 수 있어 칩 건수 합은 전체 건수보다 클 수 있다) */
+      /* 주제 드롭다운: 위 조건을 다 걸고 남은 목록에서 대분류별 건수를 세고, 고른 대분류만 남긴다.
+         (한 글이 두 대분류에 속할 수 있어 건수 합은 전체 건수보다 클 수 있다) */
       const catCounts = {};
       list.forEach(it => itemCats(it).forEach(c => { catCounts[c] = (catCounts[c] || 0) + 1; }));
       const catTotal = list.length;
       if (state.topicFilter !== 'all' && !catCounts[state.topicFilter]) state.topicFilter = 'all';
-      renderCatChips(catCounts, catTotal);
+      renderTopicOptions(catCounts, catTotal);
       if (state.topicFilter !== 'all') {
         list = list.filter(it => itemCats(it).includes(state.topicFilter));
       }
@@ -7256,17 +7159,11 @@
       renderArchive();
     });
 
-    document.getElementById('catStrip').addEventListener('click', (e) => {
-      const c = e.target.closest('[data-cat]');
-      if (!c) return;
-      const v = c.dataset.cat || 'all';
-      /* 고른 칩을 한 번 더 누르면 전체로 — 스크랩 주제 스트립과 같은 동작 */
-      state.topicFilter = (v !== 'all' && state.topicFilter === v) ? 'all' : v;
+    document.getElementById('topicSelect').addEventListener('change', (e) => {
+      state.topicFilter = e.target.value;
       state.showLimit = 30;
       renderArchive();
     });
-    document.getElementById('catStrip').addEventListener('scroll', () => syncCatStrip(false), { passive: true });
-    window.addEventListener('resize', () => syncCatStrip(false));
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
       state.search = e.target.value;
