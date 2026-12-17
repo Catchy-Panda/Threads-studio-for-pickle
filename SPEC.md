@@ -363,6 +363,8 @@ guard_whitelist(handle TEXT PRIMARY KEY, nick TEXT, created_at TEXT)
 - **섹션 제목 인식**: `secIcon()`·`mdToHtml()`이 제목에 따라 아이콘과 버튼을 붙입니다 — `읽은 범위` 📊 · `글감` ✍️ · `해보면` 💡 · `AI 비서`/`자동화`/`에이전트`/`워크플로우` 🤖 · `정하지 못한` ❓ · `다음 회차` ⏭️.
 - **「내가 해보면 좋을 것」 출처 배지**: 항목이 `[저장·리포]`처럼 시작하면 `📌 저장·리포`(보라), `[스크랩 · @계정]`처럼 시작하면 `🔖 스크랩 · @계정`(분홍) 배지로 바뀌고 본문에서 대괄호가 빠집니다(`splitSrcBadge()`). 배지 문구는 프롬프트에 넘기는 `data-item-text`에서도 제외됩니다.
 - **「정하지 못한 것」 버튼**: 항목마다 💬 대답하기(`#undecidedAnswerPool` 앵커, `studio:selected_undecided` 저장)와 🗑️ 삭제하기(인라인 2단계 확인 → `removeUndecidedLine()`으로 그 줄만 제거·번호 재정렬 → `POST /api/upsert_report` → 화면 즉시 갱신). 백엔드가 없거나 샘플 보고서(`sample-…`)면 화면에서만 제거하고 안내 토스트를 띄웁니다.
+- **「내가 해보면 좋을 것」 완료 표시**: 항목마다 `.report-exec-actions` 줄에 `🤖 피클에게 시키기`(풀 앵커)와 `☐ 완료 표시` 버튼(`.report-done-btn`, `data-report-done="<idx>"`)이 나란히 붙습니다. 누르면 `studio:report_done:<reportId>:<idx>`에 `{"done":true,"by":"user","at":"YYYY-MM-DD"}`를 저장하고 `<li>`에 `.report-item-done`(본문 `.report-item-text` 흐림 + 취소선)과 `✅ 내가 완료` 라벨로 바뀌며, 다시 누르면 그 키만 지우고 되돌립니다. 섹션 제목 오른쪽 `.report-done-badge`가 `2/5 완료`처럼 진행률을 보여 주고 토글 때마다 즉시 갱신됩니다(모두 완료 시 `.all`). `idx`는 그 보고서의 「해보면」 섹션 항목 순서(0부터)입니다.
+  - **에이전트(피클)가 대신 표시할 때**: `mini-app state set <미니앱> "studio:report_done:<reportId>:<idx>" --value '{"done":true,"by":"pickle","at":"YYYY-MM-DD"}' --seen <marker>`로 넣으면 열려 있는 화면이 다시 그려지며 `✅ 피클 완료`(강조색)로 보입니다. `reportId`·`idx`는 `studio:selected_report_task`의 `reportId`와 `index - 1`에서 읽습니다.
 
 ---
 
@@ -418,7 +420,8 @@ grep -o 'href="[^"]*"' index.html | sort -u | wc -l                             
 | `studio:font_family` | 폰트 id (`Pretendard` / `Hahmlet` / `Jua` / `Gaegu` / `Galmuri11`, 없거나 모르는 값이면 `Pretendard`) |
 | `studio:last_snapshot` | 정적 폴백용 경량 스냅샷 |
 | `studio:report_md:<reportId>` | 보고서 markdown 캐시 |
-| `studio:selected_report_task` | 마지막으로 누른 보고서 항목(보고서명·번호·본문) |
+| `studio:report_done:<reportId>:<idx>` | 「내가 해보면 좋을 것」 항목 완료 표시 `{"done":true,"by":"user"\|"pickle","at":"YYYY-MM-DD"}` (항목마다 키 하나 · 해제하면 그 키만 삭제 · `idx`는 0부터) |
+| `studio:selected_report_task` | 마지막으로 누른 보고서 항목(보고서명·`reportId`·번호·본문) |
 | `studio:selected_agent_task` | 마지막으로 누른 두 번째 섹션(「내 AI 비서·자동화에 적용할 것」) 항목 |
 | `studio:selected_undecided` | 마지막으로 누른 "정하지 못한 것" 항목(보고서명·번호·본문) |
 | `bm:<id>` / `archive:<id>` / `postmemo:<id>` / `draft:<id>` | 항목별 찜·보관·메모·초안 |

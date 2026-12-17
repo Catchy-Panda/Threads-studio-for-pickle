@@ -306,7 +306,8 @@ SPEC.md      테마 토큰·탭 구조·인사이트 구성·DB 스키마·API �
 | `bm:<id>`, `archive:<id>`, `postmemo:<id>`, `draft:<id>` | 항목별 찜·보관·메모·초안 (항목마다 키 하나) |
 | `studio:last_snapshot` | 마지막 성공 `api/load` 스냅샷 (정적 폴백용) |
 | `studio:report_md:<id>` | 마지막으로 연 보고서 본문 (정적 폴백용) |
-| `studio:selected_report_task` · `studio:selected_agent_task` · `studio:selected_undecided` | 주간보고 항목 버튼을 눌렀을 때 고른 항목 `{report, index, item}` |
+| `studio:report_done:<reportId>:<idx>` | 주간보고 「내가 해보면 좋을 것」 항목 완료 표시 `{"done":true,"by":"user"\|"pickle","at":"YYYY-MM-DD"}` (항목마다 키 하나, 해제 시 삭제) |
+| `studio:selected_report_task` · `studio:selected_agent_task` · `studio:selected_undecided` | 주간보고 항목 버튼을 눌렀을 때 고른 항목 `{report, reportId, index, item}` (`reportId`는 「해보면」 항목 전용) |
 
 > 이 레포에는 **실제 계정 데이터·개인정보를 커밋하지 마세요.** 샘플 스냅샷은 데모용입니다.
 

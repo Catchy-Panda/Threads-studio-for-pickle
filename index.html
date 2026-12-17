@@ -990,10 +990,73 @@
       border-radius: 16px; padding: 14px;
     }
     .report-sec-title {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       font-size: calc(14.5px * var(--fs)); font-weight: 800; color: var(--text);
       margin: 0 0 10px; padding-bottom: 8px;
       border-bottom: 1.5px dashed color-mix(in srgb, var(--accent) 28%, transparent);
     }
+    .report-sec-name { min-width: 0; }
+    /* '내가 해보면 좋을 것' 진행률 배지 — 2/5 완료 */
+    .report-done-badge {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: calc(10.5px * var(--fs-tight)); font-weight: 800; letter-spacing: -0.2px;
+      padding: 3px 9px; border-radius: 999px;
+      background: color-mix(in srgb, var(--mint) 12%, transparent);
+      color: var(--mint);
+      border: 1px solid color-mix(in srgb, var(--mint) 38%, transparent);
+      white-space: nowrap;
+    }
+    .report-done-badge.all {
+      background: color-mix(in srgb, var(--mint) 24%, transparent);
+      border-color: color-mix(in srgb, var(--mint) 70%, transparent);
+    }
+    /* 주간보고 '내가 해보면 좋을 것' — 항목별 ☐ 완료 표시 / ✅ 완료 */
+    .md-body li.report-item-done .report-item-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
+    }
+    .md-body li.report-item-done .report-item-text .src-badge {
+      color: var(--text-muted);
+      text-decoration: none;
+      opacity: 0.75;
+    }
+    .md-body li.report-item-done .report-item-text strong {
+      color: var(--text-muted);
+      background: color-mix(in srgb, var(--text-muted) 14%, transparent);
+      text-decoration: line-through;
+    }
+    .md-body .report-exec-actions {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-top: 7px;
+    }
+    .md-body .report-exec-slot { display: inline-flex; min-width: 0; }
+    .md-body .report-exec-actions a.prompt-cta { margin-top: 0; }
+    .md-body .report-done-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px dashed color-mix(in srgb, var(--mint) 52%, var(--border));
+      background: color-mix(in srgb, var(--mint) 7%, transparent);
+      color: var(--mint); border-radius: 12px;
+      padding: 4px 9px; font-family: inherit;
+      font-size: calc(11px * var(--fs)); font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .md-body .report-done-btn:active { transform: scale(0.97); }
+    .md-body .report-done-btn.on {
+      border-style: solid;
+      background: color-mix(in srgb, var(--mint) 18%, transparent);
+      color: var(--mint);
+      border-color: color-mix(in srgb, var(--mint) 65%, transparent);
+    }
+    .md-body .report-done-btn.on.pickle {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+    }
+
     .md-body h3 {
       display: inline-block; font-size: calc(12.5px * var(--fs)); font-weight: 800;
       color: var(--mint); background: color-mix(in srgb, var(--mint) 12%, transparent);
@@ -4353,13 +4416,13 @@
 
   <a id="publishSubmitLink" href="prompt:피클아 Threads 스튜디오에서 고른 초안 버전 쓰레드 임시저장함에 적어두기만 해줘! 절대 게시 버튼은 누르지 마!" style="display:none;"></a>
   <div id="reportPromptPool" style="display:none">
-    <a class="prompt-cta" data-report-exec="0" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 1번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));margin-top:6px;display:inline-flex;">🤖 피클에게 시키기</a>
-    <a class="prompt-cta" data-report-exec="1" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 2번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));margin-top:6px;display:inline-flex;">🤖 피클에게 시키기</a>
-    <a class="prompt-cta" data-report-exec="2" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 3번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));margin-top:6px;display:inline-flex;">🤖 피클에게 시키기</a>
-    <a class="prompt-cta" data-report-exec="3" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 4번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));margin-top:6px;display:inline-flex;">🤖 피클에게 시키기</a>
-    <a class="prompt-cta" data-report-exec="4" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 5번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));margin-top:6px;display:inline-flex;">🤖 피클에게 시키기</a>
-    <a class="prompt-cta" data-report-exec="5" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 6번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));margin-top:6px;display:inline-flex;">🤖 피클에게 시키기</a>
-    <a class="prompt-cta" data-report-exec="6" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 7번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));margin-top:6px;display:inline-flex;">🤖 피클에게 시키기</a>
+    <a class="prompt-cta" data-report-exec="0" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 1번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));display:inline-flex;">🤖 피클에게 시키기</a>
+    <a class="prompt-cta" data-report-exec="1" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 2번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));display:inline-flex;">🤖 피클에게 시키기</a>
+    <a class="prompt-cta" data-report-exec="2" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 3번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));display:inline-flex;">🤖 피클에게 시키기</a>
+    <a class="prompt-cta" data-report-exec="3" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 4번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));display:inline-flex;">🤖 피클에게 시키기</a>
+    <a class="prompt-cta" data-report-exec="4" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 5번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));display:inline-flex;">🤖 피클에게 시키기</a>
+    <a class="prompt-cta" data-report-exec="5" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 6번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));display:inline-flex;">🤖 피클에게 시키기</a>
+    <a class="prompt-cta" data-report-exec="6" href="prompt:피클아 Threads 스튜디오 주간보고 '내가 해보면 좋을 것'의 7번 항목 실행해줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));display:inline-flex;">🤖 피클에게 시키기</a>
   </div>
   <div id="agentPromptPool" style="display:none">
     <a class="prompt-cta" data-agent-exec="0" href="prompt:피클아 Threads 스튜디오 주간보고 '내 AI 비서·자동화에 적용할 것'의 1번 항목을 내 AI 에이전트(또는 업무 자동화)에 적용할 프롬프트로 만들어줘!" style="padding:3px 9px;font-size:calc(11px * var(--fs));margin-top:6px;display:inline-flex;">📝 프롬프트 만들어주기</a>
@@ -6034,6 +6097,65 @@
       return '📌 ';
     }
 
+    /* '내가 해보면 좋을 것' 완료 표시 — 보고서 ID + 0부터 시작하는 항목 번호별로 따로 저장한다.
+       값: {"done":true,"by":"user"|"pickle","at":"YYYY-MM-DD"} · 해제하면 그 키만 지운다. */
+    const REPORT_DONE_PREFIX = 'studio:report_done:';
+
+    function reportDoneKey(reportId, idx) {
+      return `${REPORT_DONE_PREFIX}${reportId || 'report'}:${idx}`;
+    }
+
+    function readReportDone(reportId, idx) {
+      try {
+        const raw = localStorage.getItem(reportDoneKey(reportId, idx));
+        if (!raw) return null;
+        const v = JSON.parse(raw);
+        return (v && v.done) ? v : null;
+      } catch (_) { return null; }
+    }
+
+    function reportDoneLabel(rec) {
+      if (!rec) return '☐ 완료 표시';
+      return rec.by === 'pickle' ? '✅ 피클 완료' : '✅ 내가 완료';
+    }
+
+    function paintReportDoneBadge(sec) {
+      if (!sec) return;
+      const badge = sec.querySelector('[data-report-badge]');
+      const items = Array.from(sec.querySelectorAll('li[data-report-item]'));
+      if (!badge || !items.length) return;
+      const total = items.length;
+      const doneN = items.filter(li => li.classList.contains('report-item-done')).length;
+      badge.textContent = `${doneN}/${total} 완료`;
+      badge.classList.toggle('all', doneN === total);
+    }
+
+    function toggleReportDone(idx) {
+      const reportId = state.activeReportId || '';
+      const key = reportDoneKey(reportId, idx);
+      const before = readReportDone(reportId, idx);
+      let after = null;
+      if (before) {
+        try { localStorage.removeItem(key); } catch (_) {}
+      } else {
+        const d = new Date();
+        after = { done: true, by: 'user', at: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` };
+        try { localStorage.setItem(key, JSON.stringify(after)); } catch (_) {}
+      }
+      const li = document.querySelector(`#reportBody li[data-report-item="${idx}"]`);
+      const btn = li ? li.querySelector(`[data-report-done="${idx}"]`) : null;
+      if (li) li.classList.toggle('report-item-done', !!after);
+      if (btn) {
+        btn.classList.toggle('on', !!after);
+        btn.classList.remove('pickle');
+        btn.setAttribute('aria-pressed', after ? 'true' : 'false');
+        btn.textContent = reportDoneLabel(after);
+        btn.title = after ? '완료 표시됨 · 다시 누르면 해제' : '이미 해봤다면 눌러서 완료 표시';
+      }
+      paintReportDoneBadge(li ? li.closest('.report-sec') : null);
+      showToast(after ? '완료 표시했어요 ✅ 다시 누르면 해제돼요' : '완료 표시를 해제했어요');
+    }
+
     function mdToHtml(md) {
       if (!md) return '<div class="empty">내용이 비어 있어요.</div>';
       DRAFT_STORE.length = 0;
@@ -6041,6 +6163,8 @@
       const rawSections = text.split(/^## /m);
       let out = '';
       let reportExecIdx = 0;
+      let reportDoneIdx = 0;
+      const reportId = state.activeReportId || '';
       let agentExecIdx = 0;
       let undecidedIdx = 0;
 
@@ -6062,6 +6186,8 @@
         let inDraft = false;
         let draftTitle = '';
         let draftLines = [];
+        const isTrySec = secTitle.includes('해보면');
+        const secDoneIdxs = [];
 
         const flushDraft = () => {
           if (!inDraft) return;
@@ -6117,9 +6243,19 @@
             const itemRaw = src ? src.rest : bodyRaw;
             const cleanLi = formatInlineMd(itemRaw);
             let slotHtml = '';
-            if (secTitle.includes('해보면') && reportExecIdx < 7) {
+            let liAttrs = '';
+            if (isTrySec) {
+              const dIdx = reportDoneIdx++;
+              secDoneIdxs.push(dIdx);
+              const rec = readReportDone(reportId, dIdx);
+              const isDone = !!rec;
+              if (isDone) liAttrs = ` class="report-item-done" data-report-item="${dIdx}"`;
+              else liAttrs = ` data-report-item="${dIdx}"`;
               const plainItem = itemRaw.replace(/<[^>]+>/g, '');
-              slotHtml = `<div class="report-exec-slot" data-report-slot="${reportExecIdx++}" data-item-text="${esc(plainItem)}"></div>`;
+              const execSlot = reportExecIdx < 7
+                ? `<span class="report-exec-slot" data-report-slot="${reportExecIdx++}" data-item-text="${esc(plainItem)}"></span>`
+                : '';
+              slotHtml = `<div class="report-exec-actions">${execSlot}<button type="button" class="report-done-btn${isDone ? ' on' : ''}${isDone && rec.by === 'pickle' ? ' pickle' : ''}" data-report-done="${dIdx}" aria-pressed="${isDone ? 'true' : 'false'}" title="${isDone ? '완료 표시됨 · 다시 누르면 해제' : '이미 해봤다면 눌러서 완료 표시'}">${reportDoneLabel(rec)}</button></div>`;
             } else if ((secTitle.includes('AI 비서') || secTitle.includes('자동화') || secTitle.includes('에이전트') || secTitle.includes('워크플로우')) && agentExecIdx < 7) {
               const plainItem = itemRaw.replace(/<[^>]+>/g, '');
               slotHtml = `<div class="report-exec-slot" data-agent-slot="${agentExecIdx++}" data-item-text="${esc(plainItem)}"></div>`;
@@ -6132,7 +6268,7 @@
                   <button type="button" class="undecided-del" data-undecided-del="${uIdx}">🗑️ 삭제하기</button>
                 </div>`;
             }
-            bodyHtml += `<li>${src ? src.html : ''}${cleanLi}${slotHtml}</li>`;
+            bodyHtml += `<li${liAttrs}><span class="report-item-text">${src ? src.html : ''}${cleanLi}</span>${slotHtml}</li>`;
           } else {
             if (inList) { bodyHtml += '</ul>'; inList = false; }
             const srcP = splitSrcBadge(raw);
@@ -6142,9 +6278,15 @@
         if (inList) bodyHtml += '</ul>';
         flushDraft();
 
+        let doneBadge = '';
+        if (secDoneIdxs.length) {
+          const doneN = secDoneIdxs.filter(i => !!readReportDone(reportId, i)).length;
+          doneBadge = `<span class="report-done-badge${doneN === secDoneIdxs.length ? ' all' : ''}" data-report-badge="${secDoneIdxs.length}">${doneN}/${secDoneIdxs.length} 완료</span>`;
+        }
+
         out += `
           <div class="report-sec">
-            ${secTitle ? `<div class="report-sec-title">${secIcon(secTitle)}${esc(secTitle)}</div>` : ''}
+            ${secTitle ? `<div class="report-sec-title"><span class="report-sec-name">${secIcon(secTitle)}${esc(secTitle)}</span>${doneBadge}</div>` : ''}
             ${bodyHtml}
           </div>
         `;
@@ -6154,6 +6296,12 @@
     }
 
     document.getElementById('reportBody').addEventListener('click', async (e) => {
+      /* '내가 해보면 좋을 것' 완료 표시 토글 — 누를 때마다 바로 저장한다. */
+      const doneBtn = e.target.closest('[data-report-done]');
+      if (doneBtn) {
+        toggleReportDone(Number(doneBtn.dataset.reportDone));
+        return;
+      }
       /* '정하지 못한 것' 항목 지우기 — 한 번 더 누르면 지운다(인라인 2단계 확인). */
       const delBtn = e.target.closest('[data-undecided-del]');
       if (delBtn) {
@@ -6215,6 +6363,7 @@
         try {
           localStorage.setItem('studio:selected_report_task', JSON.stringify({
             report: document.getElementById('reportTitle')?.textContent || '',
+            reportId: state.activeReportId || '',
             index: Number(a.dataset.reportExec) + 1,
             item: slot ? slot.dataset.itemText || '' : ''
           }));
